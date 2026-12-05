@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import cast, func
+from sqlalchemy import exists, func, select
 from sqlalchemy.orm import Query, Session
-from sqlalchemy.types import String
 
 from app.models import Issue
 
@@ -32,7 +31,7 @@ def apply_triage_filters(
     query: Query = db.query(Issue).filter(Issue.repo_id == repo_id)
 
     if stale_days is not None:
-        cutoff = datetime.now(tz=timezone.utc) - timedelta(days=stale_days)
+        cutoff = datetime.now(tz=UTC) - timedelta(days=stale_days)
         query = query.filter(Issue.state == "open", Issue.updated_at < cutoff)
 
     if unanswered:
@@ -47,10 +46,7 @@ def apply_triage_filters(
                 func.json_contains(Issue.labels, func.json_quote(label)) == 1
             )
         else:
-            # SQLite stores JSON as text; a LIKE search is accurate enough
-            # for test fixtures and correctness testing.
-            query = query.filter(
-                cast(Issue.labels, String).contains(f'"{label}"')
-            )
+            labels = func.json_each(Issue.labels).table_valued("value")
+            query = query.filter(exists(select(1).select_from(labels).where(labels.c.value == label)))
 
     return query.order_by(Issue.updated_at.desc()).all()

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RepoPulse · Issue triage</title>
+  <link rel="stylesheet" href="/assets/dashboard.css">
+  <script type="module" src="/assets/dashboard.js"></script>
+</head>
+<body>
+  <main>
+    <header><strong>RepoPulse</strong><a href="/docs">API documentation ↗</a></header>
+    <section>
+      <p class="sample" id="mode" hidden>Read-only · Synthetic sample issues</p>
+      <h1>Find issues that need a response.</h1>
+      <p>Filter a repository’s issue snapshot by age, label, or missing replies.</p>
+    </section>
+    <form aria-label="Issue filters">
+      <label>Repository<select id="repository" aria-label="Repository" required></select></label>
+      <label>Label<select id="label" aria-label="Label"><option value="">All labels</option></select></label>
+      <label>Updated before<select id="stale" aria-label="Updated before">
+        <option value="">Any date</option><option value="7">7 days ago</option>
+        <option value="14">14 days ago</option><option value="30">30 days ago</option>
+      </select></label>
+      <label class="checkbox"><input id="unanswered" type="checkbox"> Unanswered only</label>
+      <button type="submit">Apply filters</button>
+    </form>
+    <p id="status" role="status">Loading repository snapshots…</p>
+    <button type="button" id="retry" hidden>Retry</button>
+    <ul id="issues" aria-label="Issues"></ul>
+  </main>
+</body>
+</html>

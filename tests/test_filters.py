@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
-import pytest
 from sqlalchemy.orm import Session
 
 from app.models import Issue, Repo
@@ -13,7 +12,7 @@ def _make_issue(db: Session, repo: Repo, *, number: int, state: str = "open",
                 comments_count: int = 0, labels: list[str] | None = None,
                 updated_days_ago: int = 1) -> Issue:
     """Helper to insert an Issue directly for filter tests."""
-    now = datetime.now(tz=timezone.utc)
+    now = datetime.now(tz=UTC)
     issue = Issue(
         repo_id=repo.id,
         number=number,
@@ -103,7 +102,6 @@ def test_filter_composable_label_and_unanswered(db: Session, sample_repo: Repo):
 
 def test_filter_isolates_by_repo(db: Session, sample_repo: Repo, db_engine):
     """Filters must not return issues belonging to other repos."""
-    from sqlalchemy.orm import sessionmaker
 
     # Create a second repo and issue
     other_repo = Repo(owner="other", name="repo")

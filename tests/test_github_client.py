@@ -6,8 +6,7 @@ from unittest.mock import MagicMock
 import httpx
 import pytest
 
-from app.github_client import GitHubRateLimitError, fetch_issues, _next_url
-
+from app.github_client import GitHubRateLimitError, _next_url, fetch_issues
 
 # ── _next_url unit tests ──────────────────────────────────────────────────────
 

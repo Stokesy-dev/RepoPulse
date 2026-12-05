@@ -62,3 +62,18 @@ curl "http://localhost:8000/repos/1/issues?unanswered=true&label=good-first-issu
 *   **Pull Request Filtering**: GitHub's `/issues` endpoint returns pull requests as well. The GitHub client filters out any item containing a `pull_request` key before it reaches the service layer.
 *   **Rate Limiting**: Rate limit exhaustion (`X-RateLimit-Remaining: 0`) is intercepted at the client level and raised as a specific `GitHubRateLimitError`, which the API maps to a `429 Too Many Requests` response containing the reset timestamp.
 *   **Scale Limitations**: Currently, syncing fetches all open issues. At scale, this would be moved to a background worker (e.g., Celery) to prevent API timeouts, and the sync logic would use GitHub's `since` parameter for incremental updates.
+
+## Dashboard
+
+Open `http://localhost:8000/` to filter a repository's issue snapshot by age, comments, and label. The normal Compose app still supports GitHub sync and MySQL.
+
+A public Docker deployment should set `APP_ENV=demo`. This mode serves a synthetic repository from a dedicated temporary SQLite database, with live GitHub registration and sync disabled.
+
+```bash
+docker build -t repopulse-demo .
+docker run --rm -p 127.0.0.1:8000:8000 -e APP_ENV=demo repopulse-demo
+```
+
+Browser → FastAPI issue filters → SQLite synthetic snapshot or local MySQL.
+
+Run `python -m pytest -q` after installing the project and its development dependencies.

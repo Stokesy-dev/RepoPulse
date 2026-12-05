@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.db import get_db
@@ -14,10 +16,10 @@ router = APIRouter(prefix="/repos", tags=["issues"])
 @router.get("/{repo_id}/issues", response_model=list[IssueRead])
 def list_issues(
     repo_id: int,
-    stale_days: int | None = None,
+    db: Annotated[Session, Depends(get_db)],
+    stale_days: Annotated[int | None, Query(ge=0, le=3650)] = None,
     unanswered: bool | None = None,
-    label: str | None = None,
-    db: Session = Depends(get_db),
+    label: Annotated[str | None, Query(min_length=1, max_length=100)] = None,
 ) -> list:
     """
     List issues for a tracked repository with optional triage filters.

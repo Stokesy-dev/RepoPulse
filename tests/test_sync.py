@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import httpx
-import pytest
 from sqlalchemy.orm import Session
 
 from app.models import Issue, Repo
@@ -97,8 +96,8 @@ def test_sync_updates_last_synced_at(db: Session, sample_repo: Repo, issues_page
 
     assert sample_repo.last_synced_at is not None
     # Verify it's recent (within last 5 seconds)
-    now = datetime.now(tz=timezone.utc)
-    diff = abs((now - sample_repo.last_synced_at.replace(tzinfo=timezone.utc)).total_seconds())
+    now = datetime.now(tz=UTC)
+    diff = abs((now - sample_repo.last_synced_at.replace(tzinfo=UTC)).total_seconds())
     assert diff < 5
 
 
