@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import httpx
-from sqlalchemy import inspect, select, text
+from sqlalchemy import select
 from sqlalchemy.dialects.mysql import insert as mysql_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
@@ -114,7 +114,7 @@ def sync_repo_issues(
     created, updated = _upsert_issues(db, repo.id, issue_rows)
 
     # Update last_synced_at on the repo
-    repo.last_synced_at = datetime.now(tz=timezone.utc)
+    repo.last_synced_at = datetime.now(tz=UTC)
     db.add(repo)
     db.commit()
     db.refresh(repo)

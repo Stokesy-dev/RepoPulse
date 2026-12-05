@@ -13,7 +13,7 @@ class Base(DeclarativeBase):
 
 
 engine = create_engine(
-    settings.database_url,
+    "sqlite:////tmp/repopulse-public-demo.db" if settings.app_env == "demo" else settings.database_url,
     pool_pre_ping=True,
     pool_recycle=3600,
 )

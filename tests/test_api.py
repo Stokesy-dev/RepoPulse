@@ -1,15 +1,14 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
-import httpx
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import Session
 
 from app.db import Base, get_db
 from app.main import app
@@ -24,7 +23,6 @@ FIXTURES_DIR = Path(__file__).parent / "fixtures"
 @pytest.fixture(scope="function")
 def client():
     """FastAPI TestClient wired to a fresh in-memory SQLite DB."""
-    from sqlalchemy import create_engine
     from sqlalchemy.orm import Session
 
     engine = create_engine(
@@ -156,7 +154,7 @@ def test_sync_repo_rate_limit(client):
 
 
 def _seed_issues(db: Session, repo: Repo, count: int = 3) -> list[Issue]:
-    now = datetime.now(tz=timezone.utc)
+    now = datetime.now(tz=UTC)
     issues = []
     for i in range(count):
         issue = Issue(
@@ -225,7 +223,7 @@ def test_list_issues_stale_filter(client):
     db.commit()
     db.refresh(repo)
 
-    now = datetime.now(tz=timezone.utc)
+    now = datetime.now(tz=UTC)
     # Issue updated 30 days ago — stale
     stale = Issue(
         repo_id=repo.id, number=1, title="Stale", state="open", author="x",

@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 from sqlalchemy import create_engine, event
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import Session
 
 from app.db import Base
-from app.models import Issue, Repo
+from app.models import Repo
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 
